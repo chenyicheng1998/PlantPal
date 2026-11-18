@@ -6,7 +6,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.plantpal.data.LightNeed
 import com.example.plantpal.data.Plant
-import com.example.plantpal.data.PlantDatabase
 import com.example.plantpal.data.PlantRepository
 import com.example.plantpal.domain.PlantValidator
 import com.example.plantpal.ui.navigation.Routes
@@ -33,7 +32,7 @@ class EditPlantViewModel(
     savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
 
-    private val repository = PlantRepository(PlantDatabase.getInstance(application).plantDao())
+    private val repository = PlantRepository.create(application)
 
     // null = "add" mode, otherwise the id of the plant being edited
     private val plantId: Long? = savedStateHandle.get<Long>(Routes.ARG_PLANT_ID)

@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -17,8 +20,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,19 +33,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.plantpal.data.Plant
+import com.example.plantpal.domain.CareStatus
 import com.example.plantpal.ui.common.label
+import com.example.plantpal.ui.common.waterText
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantListScreen(
     onAddPlant: () -> Unit,
     onPlantClick: (Long) -> Unit,
+    onOpenLightCheck: () -> Unit,
     viewModel: PlantListViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +64,15 @@ fun PlantListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("My plants") },
+                actions = {
+                    IconButton(onClick = onOpenLightCheck) {
+                        Text(
+                            text = "☀️",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { contentDescription = "Light check" }
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     titleContentColor = MaterialTheme.colorScheme.primary
                 )
@@ -71,12 +95,13 @@ fun PlantListScreen(
             }
 
             is PlantListUiState.Success -> {
-                if (state.plants.isEmpty()) {
+                if (state.items.isEmpty()) {
                     EmptyState(onAddPlant = onAddPlant, modifier = Modifier.padding(innerPadding))
                 } else {
                     PlantList(
-                        plants = state.plants,
+                        plantItems = state.items,
                         onPlantClick = onPlantClick,
+                        onWatered = viewModel::onWatered,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -87,8 +112,9 @@ fun PlantListScreen(
 
 @Composable
 private fun PlantList(
-    plants: List<Plant>,
+    plantItems: List<PlantListItem>,
     onPlantClick: (Long) -> Unit,
+    onWatered: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -96,31 +122,72 @@ private fun PlantList(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(items = plants, key = { it.id }) { plant ->
-            PlantCard(plant = plant, onClick = { onPlantClick(plant.id) })
+        items(items = plantItems, key = { it.plant.id }) { item ->
+            PlantCard(
+                item = item,
+                onClick = { onPlantClick(item.plant.id) },
+                onWatered = { onWatered(item.plant.id) }
+            )
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlantCard(plant: Plant, onClick: () -> Unit) {
+private fun PlantCard(item: PlantListItem, onClick: () -> Unit, onWatered: () -> Unit) {
+    val plant = item.plant
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = plant.name, style = MaterialTheme.typography.titleLarge)
-            Spacer(modifier = Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = plant.name, style = MaterialTheme.typography.titleLarge)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = item.status.waterText(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = statusColor(item.status),
+                        fontWeight = if (item.status.daysLeft <= 0) FontWeight.Bold else null
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                FilledTonalButton(
+                    onClick = onWatered,
+                    enabled = !item.wateredToday,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .semantics {
+                            contentDescription = if (item.wateredToday) {
+                                "${plant.name} was watered today"
+                            } else {
+                                "Mark ${plant.name} as watered"
+                            }
+                        }
+                ) {
+                    Text(if (item.wateredToday) "Watered today" else "Watered")
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             val dayWord = if (plant.wateringIntervalDays == 1) "day" else "days"
             Text(
-                text = "Water every ${plant.wateringIntervalDays} $dayWord",
-                style = MaterialTheme.typography.bodyMedium
+                text = "Water every ${plant.wateringIntervalDays} $dayWord · ${plant.lightNeed.label()}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = plant.lightNeed.label(),
-                style = MaterialTheme.typography.bodyMedium,
+                text = item.lastWatered?.let { "Last watered ${it.format(dateFormatter)}" }
+                    ?: "Not watered yet",
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
+}
+
+@Composable
+private fun statusColor(status: CareStatus): Color = when {
+    status.isOverdue -> MaterialTheme.colorScheme.error
+    status.isDueToday -> MaterialTheme.colorScheme.secondary
+    else -> MaterialTheme.colorScheme.onSurface
 }
 
 @Composable
