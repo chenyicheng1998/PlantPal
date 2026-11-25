@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Plant::class, CareLog::class], version = 2, exportSchema = false)
+@Database(entities = [Plant::class, CareLog::class], version = 3, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class PlantDatabase : RoomDatabase() {
 
@@ -36,6 +36,16 @@ abstract class PlantDatabase : RoomDatabase() {
             }
         }
 
+        /** Sprint 3: fertilizing interval (30 days for old plants) and photo path. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `plants` ADD COLUMN `fertilizingIntervalDays` INTEGER NOT NULL DEFAULT 30"
+                )
+                db.execSQL("ALTER TABLE `plants` ADD COLUMN `photoPath` TEXT")
+            }
+        }
+
         @Volatile
         private var instance: PlantDatabase? = null
 
@@ -45,7 +55,7 @@ abstract class PlantDatabase : RoomDatabase() {
                     context.applicationContext,
                     PlantDatabase::class.java,
                     DATABASE_NAME
-                ).addMigrations(MIGRATION_1_2)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

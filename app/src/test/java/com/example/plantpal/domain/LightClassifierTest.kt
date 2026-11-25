@@ -67,4 +67,29 @@ class LightClassifierTest {
         assertFalse(LightClassifier.fits(LightNeed.MEDIUM, 300f))
         assertFalse(LightClassifier.fits(LightNeed.MEDIUM, 5000f))
     }
+
+    @Test
+    fun gauge_startsAtZeroAndEndsAtOne() {
+        assertEquals(0f, LightClassifier.gaugeFraction(0f), 0.001f)
+        assertEquals(1f, LightClassifier.gaugeFraction(LightClassifier.GAUGE_MAX_LUX), 0.001f)
+    }
+
+    @Test
+    fun gauge_levelLimitsAreAtOneThirdAndTwoThirds() {
+        assertEquals(1f / 3f, LightClassifier.gaugeFraction(LightClassifier.MEDIUM_MIN_LUX), 0.001f)
+        assertEquals(2f / 3f, LightClassifier.gaugeFraction(LightClassifier.BRIGHT_MIN_LUX), 0.001f)
+    }
+
+    @Test
+    fun gauge_staysInsideZeroToOne() {
+        assertEquals(0f, LightClassifier.gaugeFraction(-50f), 0.001f)
+        assertEquals(1f, LightClassifier.gaugeFraction(80_000f), 0.001f)
+    }
+
+    @Test
+    fun gauge_growsWithBrightness() {
+        val values = listOf(0f, 200f, 800f, 1500f, 2700f, 5000f, 10_000f)
+            .map { LightClassifier.gaugeFraction(it) }
+        assertEquals(values.sorted(), values)
+    }
 }

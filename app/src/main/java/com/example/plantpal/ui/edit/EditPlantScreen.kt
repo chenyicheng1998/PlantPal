@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -42,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -52,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.plantpal.data.LightNeed
+import com.example.plantpal.ui.common.PlantPhoto
 import com.example.plantpal.ui.common.hint
 import com.example.plantpal.ui.common.label
 
@@ -59,6 +64,7 @@ import com.example.plantpal.ui.common.label
 @Composable
 fun EditPlantScreen(
     onNavigateBack: () -> Unit,
+    onTakePhoto: () -> Unit,
     viewModel: EditPlantViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -105,7 +111,9 @@ fun EditPlantScreen(
                 state = state,
                 onNameChange = viewModel::onNameChange,
                 onIntervalChange = viewModel::onIntervalChange,
+                onFertilizingChange = viewModel::onFertilizingChange,
                 onLightNeedChange = viewModel::onLightNeedChange,
+                onTakePhoto = onTakePhoto,
                 onSave = viewModel::save,
                 modifier = Modifier.padding(innerPadding)
             )
@@ -135,7 +143,9 @@ private fun PlantForm(
     state: EditPlantUiState,
     onNameChange: (String) -> Unit,
     onIntervalChange: (String) -> Unit,
+    onFertilizingChange: (String) -> Unit,
     onLightNeedChange: (LightNeed) -> Unit,
+    onTakePhoto: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -149,6 +159,30 @@ private fun PlantForm(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Photo
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            val photoName = state.name.ifBlank { "the plant" }
+            PlantPhoto(
+                path = state.photoPath,
+                contentDescription = if (state.photoPath != null) "Photo of $photoName" else null,
+                targetSidePx = 800,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .clip(RoundedCornerShape(16.dp))
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onTakePhoto,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(if (state.photoPath == null) "Take photo" else "Retake photo")
+            }
+        }
+
         OutlinedTextField(
             value = state.name,
             onValueChange = onNameChange,
@@ -170,6 +204,20 @@ private fun PlantForm(
             singleLine = true,
             isError = state.intervalError != null,
             supportingText = { state.intervalError?.let { Text(it) } },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Next
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = state.fertilizingText,
+            onValueChange = onFertilizingChange,
+            label = { Text("Fertilize every (days)") },
+            singleLine = true,
+            isError = state.fertilizingError != null,
+            supportingText = { state.fertilizingError?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
