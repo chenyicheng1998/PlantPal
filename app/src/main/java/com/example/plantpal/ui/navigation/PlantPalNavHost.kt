@@ -12,10 +12,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.plantpal.ui.camera.CameraScreen
+import com.example.plantpal.ui.detail.PlantDetailScreen
 import com.example.plantpal.ui.edit.EditPlantScreen
 import com.example.plantpal.ui.edit.EditPlantViewModel
 import com.example.plantpal.ui.light.LightCheckScreen
 import com.example.plantpal.ui.list.PlantListScreen
+import com.example.plantpal.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.filterNotNull
 
 object Routes {
@@ -23,25 +25,49 @@ object Routes {
     const val LIST = "plants"
     const val ADD = "plants/add"
     const val EDIT = "plants/edit/{$ARG_PLANT_ID}"
+    const val DETAIL = "plants/detail/{$ARG_PLANT_ID}"
     const val LIGHT = "light"
     const val CAMERA = "camera"
+    const val SETTINGS = "settings"
 
     /** Key used to send the new photo path from the camera screen back to the form. */
     const val RESULT_PHOTO_PATH = "photoPath"
 
     fun edit(plantId: Long) = "plants/edit/$plantId"
+    fun detail(plantId: Long) = "plants/detail/$plantId"
 }
 
 @Composable
-fun PlantPalNavHost() {
+fun PlantPalNavHost(
+    openPlantId: Long = -1L,
+    onOpenPlantHandled: () -> Unit = {}
+) {
     val navController = rememberNavController()
+
+    // A tap on a reminder notification opens that plant's detail screen.
+    LaunchedEffect(openPlantId) {
+        if (openPlantId >= 0) {
+            navController.navigate(Routes.detail(openPlantId)) { launchSingleTop = true }
+            onOpenPlantHandled()
+        }
+    }
 
     NavHost(navController = navController, startDestination = Routes.LIST) {
         composable(Routes.LIST) {
             PlantListScreen(
                 onAddPlant = { navController.navigate(Routes.ADD) },
-                onPlantClick = { plantId -> navController.navigate(Routes.edit(plantId)) },
-                onOpenLightCheck = { navController.navigate(Routes.LIGHT) }
+                onPlantClick = { plantId -> navController.navigate(Routes.detail(plantId)) },
+                onOpenLightCheck = { navController.navigate(Routes.LIGHT) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) }
+            )
+        }
+        composable(
+            route = Routes.DETAIL,
+            arguments = listOf(navArgument(Routes.ARG_PLANT_ID) { type = NavType.LongType })
+        ) {
+            PlantDetailScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onEdit = { plantId -> navController.navigate(Routes.edit(plantId)) }
             )
         }
         composable(Routes.ADD) { entry ->
@@ -55,6 +81,9 @@ fun PlantPalNavHost() {
         }
         composable(Routes.LIGHT) {
             LightCheckScreen(onNavigateBack = { navController.popBackStack() })
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(onNavigateBack = { navController.popBackStack() })
         }
         composable(Routes.CAMERA) {
             CameraScreen(

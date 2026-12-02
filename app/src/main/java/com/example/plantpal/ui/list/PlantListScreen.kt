@@ -62,6 +62,7 @@ fun PlantListScreen(
     onAddPlant: () -> Unit,
     onPlantClick: (Long) -> Unit,
     onOpenLightCheck: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: PlantListViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -76,6 +77,13 @@ fun PlantListScreen(
                             text = "☀️",
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.semantics { contentDescription = "Light check" }
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Text(
+                            text = "⚙️",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { contentDescription = "Settings" }
                         )
                     }
                 },
