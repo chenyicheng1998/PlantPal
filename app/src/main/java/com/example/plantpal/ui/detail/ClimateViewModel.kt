@@ -18,6 +18,5 @@ class ClimateViewModel(application: Application) : AndroidViewModel(application)
 
     override fun onCleared() {
         client.stop()
-        super.onCleared()
     }
 }

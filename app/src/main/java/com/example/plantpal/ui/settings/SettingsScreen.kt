@@ -104,7 +104,9 @@ fun SettingsScreen(
                                 when {
                                     !wantOn -> viewModel.setEnabled(false)
                                     hasPermission -> viewModel.setEnabled(true)
-                                    else -> permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    Build.VERSION.SDK_INT>= Build.VERSION_CODES.TIRAMISU->
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    else -> viewModel.setEnabled(true)
                                 }
                             }
                         ),

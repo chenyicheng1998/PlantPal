@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
+import androidx.core.graphics.scale
 import java.io.File
 import java.io.FileOutputStream
 
@@ -61,8 +62,7 @@ object PhotoFileHelper {
         val longest = maxOf(bitmap.width, bitmap.height)
         if (longest <= maxSide) return bitmap
         val scale = maxSide.toFloat() / longest
-        return Bitmap.createScaledBitmap(
-            bitmap,
+        return bitmap.scale(
             (bitmap.width * scale).toInt(),
             (bitmap.height * scale).toInt(),
             true

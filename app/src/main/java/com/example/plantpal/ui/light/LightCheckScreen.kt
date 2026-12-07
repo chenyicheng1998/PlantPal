@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -185,7 +187,9 @@ fun LightCheckScreen(
 private fun LightGauge(lux: Float, modifier: Modifier = Modifier) {
     val marker = LightClassifier.gaugeFraction(lux).coerceIn(0.02f, 0.98f)
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.semantics{
+        contentDescription= "Light level gauge, ${lux.roundToInt()} lux"
+    }) {
         Box(modifier = Modifier
             .fillMaxWidth()
             .height(24.dp)) {

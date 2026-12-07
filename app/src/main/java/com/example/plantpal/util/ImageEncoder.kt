@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
+import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 
 /** Turns a photo into a small base64 JPEG for the AI request. Call on a background thread. */
@@ -42,8 +43,7 @@ object ImageEncoder {
         val longest = maxOf(bitmap.width, bitmap.height)
         if (longest <= MAX_SIDE_PX) return bitmap
         val scale = MAX_SIDE_PX.toFloat() / longest
-        return Bitmap.createScaledBitmap(
-            bitmap,
+        return bitmap.scale(
             (bitmap.width * scale).toInt(),
             (bitmap.height * scale).toInt(),
             true

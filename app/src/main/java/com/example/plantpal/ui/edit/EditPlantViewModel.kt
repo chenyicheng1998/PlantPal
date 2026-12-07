@@ -185,6 +185,6 @@ class EditPlantViewModel(
         if (!finished) {
             photosTakenHere.forEach { PhotoFileHelper.delete(it) }
         }
-        super.onCleared()
+
     }
 }
