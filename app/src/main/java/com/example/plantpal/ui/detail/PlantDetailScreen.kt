@@ -35,6 +35,8 @@ private const val MAX_HISTORY = 20
 fun PlantDetailScreen(
     onNavigateBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onOpenDoctor: (Long) -> Unit,
+    onOpenChat: (Long) -> Unit,
     viewModel: PlantDetailViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,6 +80,8 @@ fun PlantDetailScreen(
                 content = content,
                 careInfo = careInfo,
                 onEdit = { onEdit(content.plant.id) },
+                onOpenDoctor = { onOpenDoctor(content.plant.id) },
+                onOpenChat = { onOpenChat(content.plant.id) },
                 onDelete = { showDeleteDialog = true },
                 onRetryCareInfo = viewModel::retryCareInfo,
                 modifier = Modifier.padding(innerPadding)
@@ -109,6 +113,8 @@ private fun DetailContent(
     careInfo: CareInfoResult?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onOpenDoctor: () -> Unit,
+    onOpenChat: () -> Unit,
     onRetryCareInfo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -156,6 +162,23 @@ private fun DetailContent(
                 )
             }
         }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(
+                onClick = onOpenDoctor,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+            ) { Text("Plant Doctor") }
+            OutlinedButton(
+                onClick = onOpenChat,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+            ) { Text("Ask AI") }
+        }
+
+        ClimateSection()
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(

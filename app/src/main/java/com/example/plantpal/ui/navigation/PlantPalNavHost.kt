@@ -12,7 +12,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.plantpal.ui.camera.CameraScreen
+import com.example.plantpal.ui.chat.ChatScreen
 import com.example.plantpal.ui.detail.PlantDetailScreen
+import com.example.plantpal.ui.doctor.PlantDoctorScreen
 import com.example.plantpal.ui.edit.EditPlantScreen
 import com.example.plantpal.ui.edit.EditPlantViewModel
 import com.example.plantpal.ui.light.LightCheckScreen
@@ -26,6 +28,8 @@ object Routes {
     const val ADD = "plants/add"
     const val EDIT = "plants/edit/{$ARG_PLANT_ID}"
     const val DETAIL = "plants/detail/{$ARG_PLANT_ID}"
+    const val DOCTOR = "plants/doctor/{$ARG_PLANT_ID}"
+    const val CHAT = "plants/chat/{$ARG_PLANT_ID}"
     const val LIGHT = "light"
     const val CAMERA = "camera"
     const val SETTINGS = "settings"
@@ -35,7 +39,11 @@ object Routes {
 
     fun edit(plantId: Long) = "plants/edit/$plantId"
     fun detail(plantId: Long) = "plants/detail/$plantId"
+    fun doctor(plantId: Long) = "plants/doctor/$plantId"
+    fun chat(plantId: Long) = "plants/chat/$plantId"
 }
+
+private val plantIdArgument = listOf(navArgument(Routes.ARG_PLANT_ID) { type = NavType.LongType })
 
 @Composable
 fun PlantPalNavHost(
@@ -61,22 +69,30 @@ fun PlantPalNavHost(
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) }
             )
         }
-        composable(
-            route = Routes.DETAIL,
-            arguments = listOf(navArgument(Routes.ARG_PLANT_ID) { type = NavType.LongType })
-        ) {
+        composable(route = Routes.DETAIL, arguments = plantIdArgument) {
             PlantDetailScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onEdit = { plantId -> navController.navigate(Routes.edit(plantId)) }
+                onEdit = { plantId -> navController.navigate(Routes.edit(plantId)) },
+                onOpenDoctor = { plantId -> navController.navigate(Routes.doctor(plantId)) },
+                onOpenChat = { plantId -> navController.navigate(Routes.chat(plantId)) }
             )
+        }
+        composable(route = Routes.DOCTOR, arguments = plantIdArgument) { entry ->
+            PlantDoctorScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onAskAi = {
+                    val plantId = entry.arguments?.getLong(Routes.ARG_PLANT_ID) ?: -1L
+                    navController.navigate(Routes.chat(plantId))
+                }
+            )
+        }
+        composable(route = Routes.CHAT, arguments = plantIdArgument) {
+            ChatScreen(onNavigateBack = { navController.popBackStack() })
         }
         composable(Routes.ADD) { entry ->
             EditPlantRoute(entry = entry, navController = navController)
         }
-        composable(
-            route = Routes.EDIT,
-            arguments = listOf(navArgument(Routes.ARG_PLANT_ID) { type = NavType.LongType })
-        ) { entry ->
+        composable(route = Routes.EDIT, arguments = plantIdArgument) { entry ->
             EditPlantRoute(entry = entry, navController = navController)
         }
         composable(Routes.LIGHT) {
