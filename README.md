@@ -1,11 +1,18 @@
-# 🌿 PlantPal
 
-PlantPal is a native Android application that helps users manage their plants, track watering and fertilizing schedules, measure environmental conditions and receive personalised plant care recommendations.
+<h1 align="center">🌿 PlantPal</h1>
 
-![Android](https://img.shields.io/badge/Platform-Android-3DDC84)
-![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF)
-![Compose](https://img.shields.io/badge/UI-Jetpack_Compose-blue)
-![Tests](https://img.shields.io/badge/Instrumentation_Tests-12%2F12-brightgreen)
+<p align="center">
+  <strong>Your personal plant care companion</strong>
+</p>
+
+<p align="center">
+  Android · Kotlin · Jetpack Compose · MVVM
+</p>
+
+---
+
+PlantPal helps users keep their plants healthy through personalised care schedules, environmental monitoring and AI-powered plant care guidance.
+
 
 ## Features
 
