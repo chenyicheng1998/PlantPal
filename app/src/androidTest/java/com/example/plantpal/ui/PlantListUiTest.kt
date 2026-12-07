@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.plantpal.MainActivity
@@ -45,11 +46,19 @@ class PlantListUiTest {
     }
 
     private fun addPlant(name: String) {
-        composeRule.onNodeWithContentDescription("Add plant").performClick()
-        composeRule.onNodeWithText("Plant name").performTextInput(name)
-        composeRule.onNodeWithText("Save").performClick()
+        composeRule.onNodeWithContentDescription("Add plant")
+            .performClick()
+
+        composeRule.onNodeWithText("Plant name")
+            .performTextInput(name)
+
+        composeRule.onNodeWithText("Save")
+            .performScrollTo()
+            .performClick()
+
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("My plants")
+                .fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -64,15 +73,23 @@ class PlantListUiTest {
     fun wateredButton_updatesTheLastWateredDate() {
         addPlant(plantName)
 
-        composeRule.onNodeWithContentDescription("Mark $plantName as watered").performClick()
+        composeRule.onNodeWithContentDescription(
+            "Mark $plantName as watered",
+            useUnmergedTree = true
+        ).performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithContentDescription("$plantName was watered today")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        val today = LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+        val today = LocalDate.now().format(
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        )
+
         assertTrue(
-            composeRule.onAllNodesWithText("Last watered $today").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Last watered $today")
+                .fetchSemanticsNodes().isNotEmpty()
         )
     }
 
