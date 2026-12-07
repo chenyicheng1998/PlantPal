@@ -240,6 +240,12 @@ All team members contributed to Scrum activities, code reviews, testing and feat
 - [GitHub Repository](https://github.com/chenyicheng1998/PlantPal)
 - [Trello Board](https://trello.com/b/asmwDc8z/plantpal)
 
+
+## Documentation
+
+For more details about the application architecture, database design, implementation and testing, see the [Technical Documentation](TECHNICAL_DOCUMENTATION.md).
+
+
 ## License
 
 Developed as an educational course project at Metropolia University of Applied Sciences.
