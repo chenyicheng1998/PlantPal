@@ -1,4 +1,3 @@
-
 <h1 align="center">🌿 PlantPal</h1>
 
 <p align="center">
@@ -121,18 +120,16 @@ The API key is compiled into the APK, making this configuration suitable for edu
 
 AI consultation requires internet access and sends relevant input, plant context and attached photos to Google Gemini. Avoid submitting sensitive information.
 
-## Bluetooth Sensor (Optional)
+## Bluetooth Sensor
 
-PlantPal integrates Bluetooth Low Energy (BLE) technology for monitoring environmental temperature and humidity using compatible external sensors.
+PlantPal uses Bluetooth Low Energy (BLE) to monitor room temperature and humidity using a compatible external sensor.
 
 1. Enable Bluetooth on your Android device.
 2. Open a plant's detail screen.
 3. Locate the Room climate section.
 4. Select Connect sensor and grant the required permissions.
 
-The Xiaomi LYWSD03MMC is a reference sensor for our implementation. Compatibility with other BLE sensors depends on their communication protocols.
-
-Bluetooth scanning has been tested. Physical sensor connectivity and readings require further hardware verification.
+Bluetooth connectivity and sensor readings have been successfully tested with the Xiaomi LYWSD03MMC sensor running its original firmware. Compatibility with other BLE sensors depends on their communication protocols.
 
 ## Accessibility
 
@@ -166,20 +163,20 @@ All 12 instrumentation tests passed with a 100% success rate on 7 December 2026.
 
 ### Manual Testing
 
-| Feature | Result |
-| --- | --- |
-| Plant management and data persistence | Passed |
-| Watering, fertilizing and care history | Passed |
-| Camera capture and photo persistence | Passed |
-| Light measurement and suitability | Passed |
-| Manual reminder notifications | Passed |
+| Feature | Result                      |
+| --- |-----------------------------|
+| Plant management and data persistence | Passed                      |
+| Watering, fertilizing and care history | Passed                      |
+| Camera capture and photo persistence | Passed                      |
+| Light measurement and suitability | Passed                      |
+| Manual reminder notifications | Passed                      |
 | Wikipedia care information | Passed for Rose and Jasmine |
-| Plant Doctor | Passed |
-| Gemini AI text and photo analysis | Passed |
-| Bluetooth permissions and scanning | Passed |
-| TalkBack and large font support | Passed on tested screens |
-| Physical Bluetooth sensor readings | Not verified |
-| Automatic daily notification delivery | Not verified |
+| Plant Doctor | Passed                      |
+| Gemini AI text and photo analysis | Passed                      |
+| Bluetooth permissions and scanning | Passed                      |
+| TalkBack and large font support | Passed on tested screens    |
+| Physical Bluetooth sensor readings | Passed                      |
+| Automatic daily notification delivery | Passed                      |
 
 ### Run Tests
 
@@ -235,17 +232,23 @@ All team members contributed to Scrum activities, code reviews, testing and feat
 - Minor lint warnings remain, with no reported lint errors.
 - Plant Doctor and AI recommendations are intended for general plant care guidance.
 
+
 ## Project Links
 
 - [GitHub Repository](https://github.com/chenyicheng1998/PlantPal)
-- [Trello Board](https://trello.com/b/asmwDc8z/plantpal)
 
+### Trello Sprint Boards
+
+- [Sprint 1](https://trello.com/b/asmwDc8z/plantpal)
+- [Sprint 2](https://trello.com/b/HXojeSvw/plantpalsprint2)
+- [Sprint 3](https://trello.com/b/hIT2iehO/plantpalsprint3)
+- [Sprint 4](https://trello.com/b/u5bgoaDg/plantpalsprint4)
+- [Sprint 5](https://trello.com/b/9vNu8EQz/plantpalsprint5)
 
 ## Documentation
 
 For more details about the application architecture, database design, implementation and testing, see the [Technical Documentation](TECHNICAL_DOCUMENTATION.md).
 
-
 ## License
 
-Developed as an educational course project at Metropolia University of Applied Sciences.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
